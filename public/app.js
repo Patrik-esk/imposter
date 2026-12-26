@@ -16,7 +16,7 @@ const S = {
   own: load('own', []), used: load('used', []),
   players: load('players', [{ name: '', points: 0 }, { name: '', points: 0 }, { name: '', points: 0 }]),
   round: load('round', null),
-  name: load('name', ''), session: load('session', null),
+  lastStarter: load('lastStarter', ''), name: load('name', ''), session: load('session', null),
   room: null, skew: 0, peeked: false, picks: [], linkCode: '',
 };
 // Angefangene Runden aus älteren Versionen kennen die Namensliste noch nicht
@@ -24,7 +24,7 @@ if (S.round && !S.round.seen) Object.assign(S.round, { open: null, seen: Array.f
 S.settings.cats = S.settings.cats.filter((id) => id === OWN || CATEGORIES.some((c) => c.id === id));
 const persist = () => {
   save('settings', S.settings); save('own', S.own); save('used', S.used.slice(-800));
-  save('players', S.players); save('round', S.round); save('name', S.name); save('session', S.session);
+  save('players', S.players); save('round', S.round); save('name', S.name); save('lastStarter', S.lastStarter); save('session', S.session);
 };
 const nameOf = (i) => S.players[i].name.trim() || `Person ${i + 1}`;
 const joinNames = (l) => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l.at(-1)}`;
@@ -412,7 +412,7 @@ const actions = {
     const names = S.players.map((_, i) => nameOf(i).toLowerCase());
     if (new Set(names).size < names.length) { toast('Zwei Personen heissen gleich. Ändere einen Namen.'); S.round = null; go('setup'); return; }
     if (needWords()) return;
-    S.round = newRound(S.players, S.settings, S.own, S.used); go('round');
+    S.round = newRound(S.players, S.settings, S.own, S.used, S.players.findIndex((_, i) => nameOf(i) === S.lastStarter)); go('round');
   },
   next: () => {
     const r = S.round; S.peeked = false;
@@ -421,7 +421,7 @@ const actions = {
   },
   openCard: (i) => { S.round.open = +i; S.peeked = false; persist(); render(); },
   closeCard: () => { S.round.open = null; S.peeked = false; persist(); render(); },
-  talk: () => { const r = S.round; r.phase = 'talk'; if (S.settings.timer) r.deadline = Date.now() + S.settings.minutes * 60000; persist(); render(); },
+  talk: () => { const r = S.round; r.phase = 'talk'; S.lastStarter = nameOf(r.starter); if (S.settings.timer) r.deadline = Date.now() + S.settings.minutes * 60000; persist(); render(); },
   renew: async (a) => {
     if (a && !await ask('Neues Wort?', 'Die laufende Runde endet. Wort und Rollen werden neu verteilt.', 'Neue Runde', 'Weiterspielen')) return;
     if (!S.round) return;

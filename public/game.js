@@ -31,14 +31,15 @@ export function drawWords(catIds, own, used, count) {
   return shuffle(fresh.length ? fresh : pool).slice(0, count);
 }
 
-export function newRound(players, settings, own, used) {
+// lastStarter: wer die letzte Diskussion begonnen hat, beginnt nicht gleich wieder (-1: niemand)
+export function newRound(players, settings, own, used, lastStarter = -1) {
   const word = drawWords(settings.cats, own, used, 1)[0];
   if (!word) return null;
   const k = Math.min(settings.imposters, maxImposters(players.length));
   return {
     word, open: null, seen: [], phase: 'cards', suspects: [], guess: '', guessOk: false,
     imposters: shuffle(players.map((_, i) => i)).slice(0, k),
-    starter: rand(players.length), deadline: null, left: null,
+    starter: shuffle(players.map((_, i) => i).filter((i) => i !== lastStarter))[0], deadline: null, left: null,
   };
 }
 

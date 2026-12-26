@@ -33,6 +33,17 @@ test('Gespielte Wörter kommen erst wieder, wenn alle dran waren', () => {
   assert.equal(drawWords(['einfach'], [], all, 40).length, all.length);
 });
 
+test('Dieselbe Person beginnt nie zweimal nacheinander', () => {
+  let last = -1;
+  const hits = [0, 0, 0];
+  for (let i = 0; i < 6000; i++) {
+    const { starter } = newRound(Array(3).fill({}), { cats: ['einfach'], imposters: 1 }, [], [], last);
+    assert.notEqual(starter, last);
+    hits[last = starter]++;
+  }
+  for (const h of hits) assert.ok(h > 1850 && h < 2150, String(hits));
+});
+
 test('Punkte', () => {
   const r = (suspects, guessOk, imposters = [0]) => score({ imposters, suspects, guessOk }, 5);
   assert.deepEqual(r([0], false), { winner: 'gruppe', gains: [0, 1, 1, 1, 1] });
