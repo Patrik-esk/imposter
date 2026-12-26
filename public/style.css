@@ -76,15 +76,17 @@ label.feld { display: grid; gap: .35rem; font-weight: 600; }
 .plus { color: var(--lampe); font-weight: 700; }
 .punkte { font-family: Passion, sans-serif; font-size: 1.5rem; min-width: 1.75rem; text-align: right; }
 
-/* Karte im Dunkeln: Licht nur dort, wo der Finger liegt */
-.karte { --x: 50%; --y: 50%; position: relative; flex: 1; min-height: 20rem; border-radius: 1.25rem; overflow: hidden; width: 100%;
+/* Karte im Dunkeln: Licht geht vom Finger aus auf und bleibt dann ruhig stehen.
+   Animiert wird nur der Radius, sonst flackert es bei jeder Fingerbewegung. */
+@property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.karte { --x: 50%; --y: 50%; --r: 0px; transition: --r .18s ease-in; -webkit-tap-highlight-color: transparent; position: relative; flex: 1; min-height: 20rem; border-radius: 1.25rem; overflow: hidden; width: 100%;
   background: #060302; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .karte .aussen { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; transition: opacity .15s; }
 .karte .aussen svg { width: 5.5rem; }
 .karte .innen { position: absolute; inset: 0; display: grid; place-content: center; gap: .75rem; padding: 1.25rem; text-align: center;
-  color: var(--nacht); background: radial-gradient(circle at var(--x) var(--y), #fff0d2 0, var(--papier) 6rem, var(--lampe) 15rem);
-  clip-path: circle(0 at var(--x) var(--y)); transition: clip-path .22s ease-in; }
-.karte.an .innen { clip-path: circle(16rem at var(--x) var(--y)); transition: clip-path .4s ease-out; }
+  color: var(--nacht); background: radial-gradient(circle at var(--x) var(--y), #fff0d2 0, var(--papier) 7rem, var(--lampe) 20rem);
+  clip-path: circle(var(--r) at var(--x) var(--y)); will-change: clip-path; }
+.karte.an { --r: var(--weit, 60rem); transition: --r .35s ease-out; }
 .karte.an .aussen { opacity: 0; }
 .karte .gross { font-size: clamp(2.25rem, 12vw, 3.5rem); hyphens: auto; }
 .karte .innen p { font-weight: 600; }

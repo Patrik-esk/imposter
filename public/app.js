@@ -479,20 +479,26 @@ app.addEventListener('keydown', (e) => {
   else e.target.blur();
 });
 
-// Karte: Licht folgt dem Finger
-function light(e) { const k = $('[data-karte]'); if (!k) return; const r = k.getBoundingClientRect(); k.style.setProperty('--x', `${e.clientX - r.left}px`); k.style.setProperty('--y', `${e.clientY - r.top}px`); }
-function hold(k) { holding = true; k.classList.add('an'); }
+// Karte: Licht geht beim Finger auf und steht dann still, bis er loslässt
+let finger = null;
+function hold(k, e) {
+  const r = k.getBoundingClientRect();
+  const x = e ? e.clientX - r.left : r.width / 2, y = e ? e.clientY - r.top : r.height / 2;
+  k.style.setProperty('--x', `${x}px`); k.style.setProperty('--y', `${y}px`);
+  k.style.setProperty('--weit', `${Math.ceil(Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)))}px`);
+  finger = e?.pointerId ?? null; holding = true; k.classList.add('an');
+}
 function release() {
   if (!holding) return;
   holding = false; S.peeked = true; $('[data-karte]')?.classList.remove('an');
   app.querySelectorAll('[data-act=next],[data-act=ready]').forEach((b) => { b.disabled = false; });
   if (pending) { pending = false; setTimeout(render, 230); }
 }
-app.addEventListener('pointerdown', (e) => { const k = e.target.closest('[data-karte]'); if (k) { k.setPointerCapture(e.pointerId); light(e); hold(k); } });
-app.addEventListener('pointermove', (e) => { if (holding) light(e); });
-['pointerup', 'pointercancel', 'blur'].forEach((t) => window.addEventListener(t, release));
+app.addEventListener('pointerdown', (e) => { const k = e.target.closest('[data-karte]'); if (k && !holding) { k.setPointerCapture(e.pointerId); hold(k, e); } });
+['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, (e) => { if (e.pointerId === finger) release(); }));
+window.addEventListener('blur', release);
 app.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-karte]')) e.preventDefault(); });
-app.addEventListener('keydown', (e) => { const k = e.target.closest('[data-karte]'); if (k && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); hold(k); } });
+app.addEventListener('keydown', (e) => { const k = e.target.closest('[data-karte]'); if (k && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!holding) hold(k); } });
 window.addEventListener('keyup', release);
 
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
