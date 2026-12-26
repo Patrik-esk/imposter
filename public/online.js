@@ -5,7 +5,7 @@ export const onlineReady = Boolean(SUPABASE_URL && SUPABASE_KEY);
 export async function call(action, { code = null, token = null, data = {} } = {}) {
   let res;
   try {
-    res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/imposter_call`, {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${['start', 'skip'].includes(action) ? 'imposter_round' : 'imposter_call'}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: SUPABASE_KEY },
       body: JSON.stringify({ p_action: action, p_code: code, p_token: token, p_data: data }),

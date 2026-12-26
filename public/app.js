@@ -19,6 +19,8 @@ const S = {
   name: load('name', ''), session: load('session', null),
   room: null, skew: 0, peeked: false, picks: [], linkCode: '',
 };
+// Angefangene Runden aus älteren Versionen kennen die Namensliste noch nicht
+if (S.round && !S.round.seen) Object.assign(S.round, { open: null, seen: Array.from({ length: S.round.turn ?? 0 }, (_, i) => i) });
 S.settings.cats = S.settings.cats.filter((id) => id === OWN || CATEGORIES.some((c) => c.id === id));
 const persist = () => {
   save('settings', S.settings); save('own', S.own); save('used', S.used.slice(-800));
@@ -65,7 +67,7 @@ const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${M
 
 // ---------- Bausteine ----------
 const head = (title, act = 'go', arg = 'home', label = 'Zurück') => `<header class="kopf">
-  <button class="zurueck" data-act="${act}" data-arg="${arg}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${act === 'go' ? 'M15 5l-7 7 7 7' : 'M6 6l12 12M18 6L6 18'}"/></svg></button>
+  <button class="zurueck" data-act="${act}" data-arg="${arg}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${act === 'go' || act === 'closeCard' ? 'M15 5l-7 7 7 7' : 'M6 6l12 12M18 6L6 18'}"/></svg></button>
   <h1>${esc(title)}</h1></header>`;
 const btn = (text, act, arg = '', cls = '', attr = '') => `<button class="knopf ${cls}" data-act="${act}" data-arg="${esc(arg)}" ${attr}>${esc(text)}</button>`;
 const stepper = (key, text, min, max, val) => `<div class="zahl">
@@ -147,7 +149,7 @@ const screens = {
       ${standalone() ? '' : '<button class="link" data-act="install">App installieren</button>'}</div></div>`,
 
   rules: () => `${head('So wird gespielt', 'go', S.back)}
-    <ol class="regeln"><li>Alle schauen heimlich ihre Karte an. Darauf steht dasselbe Wort, nur der Imposter kennt es nicht.</li>
+    <ol class="regeln"><li>Alle schauen heimlich ihre Karte an. Darauf steht dasselbe Wort, nur der Imposter kennt es nicht. Ist euch das Wort fremd, startet «Wort unbekannt» sofort eine neue Runde.</li>
     <li>Reihum sagt jede Person ein einziges Wort, das zum geheimen Wort passt. Zu klar hilft dem Imposter, zu vage macht dich verdächtig.</li>
     <li>Diskutiert, bis die Zeit um ist, und stimmt dann ab.</li>
     <li>Ist der Imposter enttarnt, darf er noch einmal das Wort raten. Liegt er richtig, gewinnt er trotzdem.</li></ol>
@@ -186,16 +188,20 @@ const screens = {
     if (!r) return screens.setup();
     const imps = r.imposters.map(nameOf);
     if (r.phase === 'cards') {
-      const last = r.turn === S.players.length - 1;
-      return `${head(`Karte ${r.turn + 1} von ${S.players.length}`, 'quit', '', 'Runde beenden')}
-        ${card({ who: nameOf(r.turn), imposter: r.imposters.includes(r.turn), word: r.word.w,
-          category: r.imposters.includes(r.turn) && S.settings.hint === 'aus' ? '' : r.word.c, hint: S.settings.hint === 'wort' ? r.word.h : '' })}
-        <div class="unten">${btn(last ? 'Alle haben geschaut' : `Weiter an ${nameOf(r.turn + 1)}`, 'next', '', 'haupt', S.peeked ? '' : 'disabled')}</div>`;
+      const i = r.open, open = S.players.length - r.seen.length;
+      if (i == null) return `${head('Wer bist du?', 'quit', '', 'Runde beenden')}
+        <p class="leise">Tippe auf deinen Namen und schau deine Karte allein an.</p>
+        <div class="auswahl">${S.players.map((_, j) => `<button data-act="openCard" data-arg="${j}">${esc(nameOf(j))}${r.seen.includes(j) ? '<span class="status">gesehen</span>' : ''}</button>`).join('')}</div>
+        <div class="unten">${btn(open ? `Noch ${open} ${open === 1 ? 'Person' : 'Personen'}` : 'Runde starten', 'talk', '', 'haupt', open ? 'disabled' : '')}</div>`;
+      return `${head('Deine Karte', 'closeCard', '', 'Zurück zu den Namen')}
+        ${card({ who: nameOf(i), imposter: r.imposters.includes(i), word: r.word.w,
+          category: r.imposters.includes(i) && S.settings.hint === 'aus' ? '' : r.word.c, hint: S.settings.hint === 'wort' ? r.word.h : '' })}
+        <div class="unten">${btn('Gesehen', 'next', '', 'haupt', S.peeked ? '' : 'disabled')}${btn('Wort unbekannt, neue Runde', 'renew', '', '', S.peeked ? '' : 'disabled')}</div>`;
     }
     if (r.phase === 'talk') return `${head('Wer blufft?', 'quit', '', 'Runde beenden')}
       ${r.deadline || r.left != null ? '<div class="uhr" id="uhr"></div>' : ''}
       <p class="mitte">${esc(nameOf(r.starter))} beginnt. Reihum sagt jede Person ein Wort.</p>
-      <div class="unten">${btn('Abstimmen', 'toVote', '', 'haupt')}${r.deadline || r.left != null ? btn(r.left != null ? 'Weiterlaufen lassen' : 'Zeit anhalten', 'pause') : ''}</div>`;
+      <div class="unten">${btn('Abstimmen', 'toVote', '', 'haupt')}${r.deadline || r.left != null ? btn(r.left != null ? 'Weiterlaufen lassen' : 'Zeit anhalten', 'pause') : ''}<div class="mitte"><button class="link" data-act="renew" data-arg="frag">Neues Wort</button></div></div>`;
     if (r.phase === 'vote') { const k = r.imposters.length; return `${head('Wer ist es?', 'quit', '', 'Runde beenden')}
       <p class="leise">Einigt euch und wählt ${k > 1 ? `${k} Personen` : 'eine Person'} aus.</p>
       <div class="auswahl">${S.players.map((_, i) => `<button data-act="suspect" data-arg="${i}" aria-pressed="${r.suspects.includes(i)}">${esc(nameOf(i))}</button>`).join('')}</div>
@@ -246,11 +252,11 @@ const screens = {
     const myCard = () => card({ who: ps.find((p) => p.id === me.id).name, imposter: me.imposter, word: me.word, category: me.category, hint: me.hint });
 
     if (v.phase === 'roles') return `${top('Deine Karte')}${myCard()}
-      <div class="unten">${me.ready ? `<p class="leise mitte">${esc(waiting('ready'))}</p>` : btn('Gesehen', 'ready', '', 'haupt', S.peeked ? '' : 'disabled')}
+      <div class="unten">${me.ready ? `<p class="leise mitte">${esc(waiting('ready'))}</p>` : btn('Gesehen', 'ready', '', 'haupt', S.peeked ? '' : 'disabled') + btn('Wort unbekannt, neue Runde', 'oRenew', '', '', S.peeked ? '' : 'disabled')}
       ${takeover}<div class="mitte">${me.host && me.ready ? '<button class="link" data-act="force">Trotzdem anfangen</button>' : ''}${abort}</div></div>`;
     if (v.phase === 'talk') return `${top('Wer blufft?')}${v.deadline ? '<div class="uhr" id="uhr"></div>' : ''}
       <p class="mitte">${esc(ps.find((p) => p.id === v.starter)?.name)} beginnt. Reihum sagt jede Person ein Wort.</p>${myCard()}
-      <div class="unten">${takeover}${me.host ? btn('Abstimmen', 'force', '', 'haupt') : ''}<div class="mitte">${abort}</div></div>`;
+      <div class="unten">${takeover}${me.host ? btn('Abstimmen', 'force', '', 'haupt') : ''}<div class="mitte"><button class="link" data-act="oRenew" data-arg="frag">Neues Wort</button>${abort}</div></div>`;
     if (v.phase === 'vote') { const k = v.imposterCount; return `${top('Wer ist es?')}
       ${me.voted ? `<p>Deine Stimme ist abgegeben.</p><p class="leise">${esc(waiting('voted'))}</p>` : `<p class="leise">Wähle ${k > 1 ? `${k} Personen` : 'eine Person'} aus.</p>
       <div class="auswahl">${ps.filter((p) => p.inRound && p.id !== me.id).map((p) => `<button data-act="pick" data-arg="${p.id}" aria-pressed="${S.picks.includes(p.id)}">${esc(p.name)}</button>`).join('')}</div>`}
@@ -275,7 +281,7 @@ function render() {
   if (holding) { pending = true; return; } // Karte nicht unter dem Finger austauschen
   const html = screens[S.screen]();
   if (html !== last) {
-    const place = `${S.screen}/${S.round?.phase}/${S.round?.turn}/${S.room?.phase}/${S.room?.round}`;
+    const place = `${S.screen}/${S.round?.phase}/${S.round?.open}/${S.room?.phase}/${S.room?.round}`;
     const same = place === lastPlace, act = document.activeElement;
     const focus = act?.id ? `#${act.id}` : act?.dataset?.act ? `[data-act="${act.dataset.act}"][data-arg="${CSS.escape(act.dataset.arg ?? '')}"]` : null;
     const sel = act?.selectionStart != null ? [act.selectionStart, act.selectionEnd] : null;
@@ -319,6 +325,9 @@ function take(v) {
   S.picks = S.picks.filter((id) => v.players.some((p) => p.id === id));
   S.skew = v.now - Date.now();
   if (v.phase === 'result' && old?.phase !== 'result') { S.used.push(v.result.word); persist(); }
+  const skip = v.settings?.skipped;
+  if (skip && S.used.at(-1) !== skip) { S.used.push(skip); persist(); }
+  if (old && v.phase === 'roles' && old.round !== v.round && v.notice) toast(v.notice);
   S.room = v; render();
   return true;
 }
@@ -407,9 +416,17 @@ const actions = {
   },
   next: () => {
     const r = S.round; S.peeked = false;
-    if (r.turn < S.players.length - 1) r.turn++;
-    else { r.phase = 'talk'; if (S.settings.timer) r.deadline = Date.now() + S.settings.minutes * 60000; }
-    persist(); render();
+    if (!r.seen.includes(r.open)) r.seen.push(r.open);
+    r.open = null; persist(); render();
+  },
+  openCard: (i) => { S.round.open = +i; S.peeked = false; persist(); render(); },
+  closeCard: () => { S.round.open = null; S.peeked = false; persist(); render(); },
+  talk: () => { const r = S.round; r.phase = 'talk'; if (S.settings.timer) r.deadline = Date.now() + S.settings.minutes * 60000; persist(); render(); },
+  renew: async (a) => {
+    if (a && !await ask('Neues Wort?', 'Die laufende Runde endet. Wort und Rollen werden neu verteilt.', 'Neue Runde', 'Weiterspielen')) return;
+    if (!S.round) return;
+    S.used.push(S.round.word.w); actions.start();
+    if (S.round) toast('Neues Wort, neue Rollen. Alle schauen nochmals.');
   },
   pause: () => {
     const r = S.round;
@@ -445,6 +462,10 @@ const actions = {
     return send('start', { imposters: s.imposters, hint: s.hint, seconds: s.timer ? s.minutes * 60 : null, words: drawWords(s.cats, S.own, S.used, 40) });
   },
   ready: () => send('ready'), force: () => send('force'), claim: () => send('claim'),
+  oRenew: async (a) => {
+    if (a && !await ask('Neues Wort?', 'Die laufende Runde endet für alle. Wort und Rollen werden neu verteilt.', 'Neue Runde', 'Weiterspielen')) return;
+    await send('skip');
+  },
   toLobby: async () => { await send('abort'); pushSettings(); },
   abort: async () => { if (await ask('Runde abbrechen?', 'Alle landen wieder im Raum. Diese Runde zählt nicht.', 'Runde abbrechen', 'Weiterspielen')) await send('abort'); },
   pick: (id) => { S.picks = toggle(S.picks, id, S.room.imposterCount); render(); },
@@ -491,7 +512,7 @@ function hold(k, e) {
 function release() {
   if (!holding) return;
   holding = false; S.peeked = true; $('[data-karte]')?.classList.remove('an');
-  app.querySelectorAll('[data-act=next],[data-act=ready]').forEach((b) => { b.disabled = false; });
+  app.querySelectorAll('[data-act=next],[data-act=ready],[data-act=renew],[data-act=oRenew]').forEach((b) => { b.disabled = false; });
   if (pending) { pending = false; setTimeout(render, 230); }
 }
 app.addEventListener('pointerdown', (e) => { const k = e.target.closest('[data-karte]'); if (k && !holding) { k.setPointerCapture(e.pointerId); hold(k, e); } });

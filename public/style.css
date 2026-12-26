@@ -98,6 +98,7 @@ label.feld { display: grid; gap: .35rem; font-weight: 600; }
 .auswahl button { width: 100%; min-height: 3.5rem; display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; border-radius: .5rem;
   border: 2px solid var(--kante); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .auswahl { display: grid; gap: .5rem; }
+.auswahl .status { margin-left: auto; font-weight: 400; color: var(--nebel); }
 .auswahl [aria-pressed=true] { background: var(--lampe); border-color: var(--lampe); color: var(--nacht); }
 ol.regeln { padding-left: 1.4rem; display: grid; gap: .9rem; } ol.regeln::marker, ol.regeln li::marker { font-family: Passion; color: var(--lampe); }
 
@@ -105,7 +106,7 @@ dialog { margin: auto; width: min(26rem, calc(100% - 2.5rem)); border: 0; border
 dialog::backdrop { background: #060302d9; }
 dialog form { display: grid; gap: .9rem; }
 dialog .knopf { background: #efc896; color: var(--nacht); } dialog .knopf.haupt { background: var(--nacht); color: var(--papier); }
-#toast { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); translate: -50% 0; max-width: calc(100% - 2.5rem);
+#toast { position: fixed; left: 50%; top: calc(4.5rem + env(safe-area-inset-top)); translate: -50% 0; width: max-content; max-width: min(26rem, calc(100% - 2.5rem));
   padding: .75rem 1.25rem; border-radius: .5rem; background: var(--papier); color: var(--nacht); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.an { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } }

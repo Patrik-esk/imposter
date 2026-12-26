@@ -36,7 +36,7 @@ export function newRound(players, settings, own, used) {
   if (!word) return null;
   const k = Math.min(settings.imposters, maxImposters(players.length));
   return {
-    word, turn: 0, phase: 'cards', suspects: [], guess: '', guessOk: false,
+    word, open: null, seen: [], phase: 'cards', suspects: [], guess: '', guessOk: false,
     imposters: shuffle(players.map((_, i) => i)).slice(0, k),
     starter: rand(players.length), deadline: null, left: null,
   };
