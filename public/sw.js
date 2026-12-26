@@ -1,5 +1,5 @@
 // Netz zuerst (damit Updates ankommen), sonst aus dem Speicher (damit es offline läuft).
-const CACHE = 'imposter-v6';
+const CACHE = 'imposter-v7';
 const FILES = ['/', '/style.css', '/app.js', '/game.js', '/online.js', '/words.js', '/config.js',
   '/manifest.webmanifest', '/fonts/passion.woff2', '/fonts/hanken.woff2', '/icons/icon.svg', '/icons/192.png'];
 self.addEventListener('install', (e) => {

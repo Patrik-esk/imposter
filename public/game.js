@@ -31,6 +31,14 @@ export function drawWords(catIds, own, used, count) {
   return shuffle(fresh.length ? fresh : pool).slice(0, count);
 }
 
+// Zieht k Imposter. Jedes Mal mehr als die seltenste Person senkt die Chance auf einen Viertel.
+// Ausgeschlossen ist niemand, sonst liesse sich der Imposter abzählen.
+export function pickImposters(times, k) {
+  const min = Math.min(...times);
+  return times.map((t, i) => ({ i, key: -Math.log((rand(2 ** 32) + 1) / 2 ** 32) * 4 ** Math.min(t - min, 50) }))
+    .sort((a, b) => a.key - b.key).slice(0, k).map((x) => x.i);
+}
+
 // lastStarter: wer die letzte Diskussion begonnen hat, beginnt nicht gleich wieder (-1: niemand)
 export function newRound(players, settings, own, used, lastStarter = -1) {
   const word = drawWords(settings.cats, own, used, 1)[0];
@@ -38,7 +46,7 @@ export function newRound(players, settings, own, used, lastStarter = -1) {
   const k = Math.min(settings.imposters, maxImposters(players.length));
   return {
     word, open: null, seen: [], phase: 'cards', suspects: [], guess: '', guessOk: false,
-    imposters: shuffle(players.map((_, i) => i)).slice(0, k),
+    imposters: pickImposters(players.map((p) => p.times ?? 0), k),
     starter: shuffle(players.map((_, i) => i).filter((i) => i !== lastStarter))[0], deadline: null, left: null,
   };
 }
