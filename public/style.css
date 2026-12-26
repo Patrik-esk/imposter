@@ -1,8 +1,8 @@
 @font-face { font-family: Passion; src: url(/fonts/passion.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: Hanken; src: url(/fonts/hanken.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 :root {
-  --nacht: #0c2329; --schatten: #143640; --kante: #2b5a66; --nebel: #a9c6ca;
-  --lampe: #f6cf6b; --papier: #fbeecb; --verrat: #ff7566;
+  --nacht: #0f0906; --schatten: #271811; --kante: #5c3a26; --nebel: #cbb09c;
+  --lampe: #e8923a; --papier: #ffe6c4; --verrat: #ff7a66;
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -78,11 +78,11 @@ label.feld { display: grid; gap: .35rem; font-weight: 600; }
 
 /* Karte im Dunkeln: Licht nur dort, wo der Finger liegt */
 .karte { --x: 50%; --y: 50%; position: relative; flex: 1; min-height: 20rem; border-radius: 1.25rem; overflow: hidden; width: 100%;
-  background: #06161a; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  background: #060302; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .karte .aussen { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; transition: opacity .15s; }
 .karte .aussen svg { width: 5.5rem; }
 .karte .innen { position: absolute; inset: 0; display: grid; place-content: center; gap: .75rem; padding: 1.25rem; text-align: center;
-  color: var(--nacht); background: radial-gradient(circle at var(--x) var(--y), #fff8e2 0, var(--papier) 6rem, var(--lampe) 15rem);
+  color: var(--nacht); background: radial-gradient(circle at var(--x) var(--y), #fff0d2 0, var(--papier) 6rem, var(--lampe) 15rem);
   clip-path: circle(0 at var(--x) var(--y)); transition: clip-path .22s ease-in; }
 .karte.an .innen { clip-path: circle(16rem at var(--x) var(--y)); transition: clip-path .4s ease-out; }
 .karte.an .aussen { opacity: 0; }
@@ -100,9 +100,9 @@ label.feld { display: grid; gap: .35rem; font-weight: 600; }
 ol.regeln { padding-left: 1.4rem; display: grid; gap: .9rem; } ol.regeln::marker, ol.regeln li::marker { font-family: Passion; color: var(--lampe); }
 
 dialog { margin: auto; width: min(26rem, calc(100% - 2.5rem)); border: 0; border-radius: .75rem; padding: 1.5rem; background: var(--papier); color: var(--nacht); }
-dialog::backdrop { background: #06161ad9; }
+dialog::backdrop { background: #060302d9; }
 dialog form { display: grid; gap: .9rem; }
-dialog .knopf { background: #e8d6a6; color: var(--nacht); } dialog .knopf.haupt { background: var(--nacht); color: var(--papier); }
+dialog .knopf { background: #efc896; color: var(--nacht); } dialog .knopf.haupt { background: var(--nacht); color: var(--papier); }
 #toast { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); translate: -50% 0; max-width: calc(100% - 2.5rem);
   padding: .75rem 1.25rem; border-radius: .5rem; background: var(--papier); color: var(--nacht); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.an { opacity: 1; }

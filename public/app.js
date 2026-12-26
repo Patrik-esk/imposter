@@ -71,7 +71,7 @@ const btn = (text, act, arg = '', cls = '', attr = '') => `<button class="knopf 
 const stepper = (key, text, min, max, val) => `<div class="zahl">
   <button data-act="step" data-arg="${key}:-1" ${val <= min ? 'disabled' : ''} aria-label="Weniger">−</button><output>${text}</output>
   <button data-act="step" data-arg="${key}:1" ${val >= max ? 'disabled' : ''} aria-label="Mehr">+</button></div>`;
-const torch = '<svg viewBox="0 0 64 64" fill="none" stroke="#f6cf6b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 24h24l-5 9v24H25V33zM20 24v-6h24v6M32 40v5M32 4v7M18 7l4 5M46 7l-4 5"/></svg>';
+const torch = '<svg viewBox="0 0 64 64" fill="none" stroke="#e8923a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 24h24l-5 9v24H25V33zM20 24v-6h24v6M32 40v5M32 4v7M18 7l4 5M46 7l-4 5"/></svg>';
 
 function card({ who, imposter, word, category, hint }) {
   // Beide Rollen leuchten gleich, damit niemand am Lichtschein etwas erkennt.
@@ -135,9 +135,9 @@ const standalone = () => matchMedia('(display-mode: standalone)').matches || nav
 const screens = {
   home: () => `<div class="stapel"><h1 class="titel">Imposter</h1><p class="leise">Alle kennen das Wort. Fast alle.</p></div>
     <div class="reihe" aria-hidden="true"><svg viewBox="0 0 390 176" preserveAspectRatio="xMidYMax slice">
-      <circle class="kegel" cx="48" cy="86" r="82" fill="#f6cf6b"/>
-      <g fill="#06161a">${[-22, 52, 126, 222, 312].map(fig).join('')}</g>
-      <g class="blick"><path d="M249 74q9-9 18 0-9 8-18 0zM275 74q9-9 18 0-9 8-18 0z" fill="#fbeecb"/><circle cx="263" cy="73" r="3.6" fill="#d23b2d"/><circle cx="289" cy="73" r="3.6" fill="#d23b2d"/></g></svg></div>
+      <circle class="kegel" cx="48" cy="86" r="82" fill="#e8923a"/>
+      <g fill="#060302">${[-22, 52, 126, 222, 312].map(fig).join('')}</g>
+      <g class="blick"><path d="M249 74q9-9 18 0-9 8-18 0zM275 74q9-9 18 0-9 8-18 0z" fill="#ffe6c4"/><circle cx="263" cy="73" r="3.6" fill="#d23b2d"/><circle cx="289" cy="73" r="3.6" fill="#d23b2d"/></g></svg></div>
     <div class="unten">
       ${S.round ? btn('Runde fortsetzen', 'go', 'round', 'haupt') : ''}
       ${S.session ? btn(`Zurück in Raum ${S.session.code}`, 'resume', '', 'haupt') : ''}
