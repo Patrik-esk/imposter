@@ -1,0 +1,11 @@
+{
+  "name": "Imposter", "short_name": "Imposter", "lang": "de-CH", "id": "/", "start_url": "/", "scope": "/",
+  "description": "Alle kennen das Wort. Fast alle.",
+  "display": "standalone", "orientation": "portrait",
+  "background_color": "#0c2329", "theme_color": "#0c2329",
+  "icons": [
+    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

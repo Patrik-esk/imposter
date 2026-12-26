@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CATEGORIES } from '../public/words.js';
+import { maxImposters, newRound, score, drawWords } from '../public/game.js';
+
+test('Wortlisten sind vollständig und eindeutig', () => {
+  assert.equal(new Set(CATEGORIES.map((c) => c.id)).size, CATEGORIES.length);
+  for (const c of CATEGORIES) {
+    assert.ok(c.words.length >= 20, c.id);
+    assert.equal(new Set(c.words.map((x) => x.w)).size, c.words.length, c.id);
+    for (const x of c.words) {
+      assert.ok(x.w && x.h && x.w.length <= 60, `${c.id}: ${x.w}`);
+      assert.ok(!x.w.toLowerCase().includes(x.h.toLowerCase()), `Hinweis verrät Wort: ${x.w}`);
+      if (c.group === 'Bibel') assert.ok(x.r, `Bibelstelle fehlt: ${x.w}`);
+      assert.ok(!/ß/.test(x.w + x.h));
+    }
+  }
+});
+
+test('Anzahl Imposter bleibt in der Minderheit', () => {
+  assert.deepEqual([3, 4, 5, 6, 7, 20].map(maxImposters), [1, 1, 2, 2, 3, 3]);
+});
+
+test('Imposter werden gleichmässig verteilt', () => {
+  const hits = [0, 0, 0, 0];
+  for (let i = 0; i < 8000; i++) hits[newRound(Array(4).fill({}), { cats: ['einfach'], imposters: 1 }, [], []).imposters[0]]++;
+  for (const h of hits) assert.ok(h > 1800 && h < 2200, String(hits));
+});
+
+test('Gespielte Wörter kommen erst wieder, wenn alle dran waren', () => {
+  const all = CATEGORIES.find((c) => c.id === 'einfach').words.map((x) => x.w);
+  assert.equal(drawWords(['einfach'], [], all.slice(1), 40)[0].w, all[0]);
+  assert.equal(drawWords(['einfach'], [], all, 40).length, all.length);
+});
+
+test('Punkte', () => {
+  const r = (suspects, guessOk, imposters = [0]) => score({ imposters, suspects, guessOk }, 5);
+  assert.deepEqual(r([0], false), { winner: 'gruppe', gains: [0, 1, 1, 1, 1] });
+  assert.deepEqual(r([0], true), { winner: 'imposter', gains: [2, 0, 0, 0, 0] });
+  assert.deepEqual(r([1], false), { winner: 'imposter', gains: [3, 0, 0, 0, 0] });
+  assert.deepEqual(r([0, 2], false, [0, 1]), { winner: 'imposter', gains: [0, 3, 0, 0, 0] });
+});

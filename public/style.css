@@ -1,0 +1,108 @@
+@font-face { font-family: Passion; src: url(/fonts/passion.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Hanken; src: url(/fonts/hanken.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root {
+  --nacht: #0c2329; --schatten: #143640; --kante: #2b5a66; --nebel: #a9c6ca;
+  --lampe: #f6cf6b; --papier: #fbeecb; --verrat: #ff7566;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--nacht); -webkit-text-size-adjust: 100%; }
+body { font: 400 1.0625rem/1.5 Hanken, system-ui, sans-serif; color: var(--papier); overscroll-behavior-y: none; }
+#app { max-width: 30rem; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+h1, h2, .gross { font-family: Passion, Impact, sans-serif; font-weight: 400; line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: 2.25rem; } h2 { font-size: 1.5rem; }
+p { text-wrap: pretty; }
+.leise { color: var(--nebel); }
+.unten { margin-top: auto; display: grid; gap: .75rem; }
+.stapel { display: grid; gap: .75rem; }
+.mitte { text-align: center; }
+[hidden] { display: none !important; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--lampe); outline-offset: 3px; }
+.knopf { min-height: 3.5rem; padding: .75rem 1.25rem; border-radius: .5rem; font-weight: 700; width: 100%;
+  background: var(--schatten); color: var(--papier); }
+.knopf.haupt { background: var(--lampe); color: var(--nacht); }
+.knopf:active { translate: 0 2px; }
+.knopf:disabled { opacity: .45; cursor: default; }
+.link { min-height: 2.75rem; padding: .25rem .5rem; color: var(--nebel); text-decoration: underline; text-underline-offset: .25em; }
+input[type=text], textarea { width: 100%; min-height: 3.5rem; padding: .75rem 1rem; border-radius: .5rem;
+  border: 2px solid var(--kante); background: var(--nacht); }
+input::placeholder, textarea::placeholder { color: var(--nebel); opacity: .8; }
+label.feld { display: grid; gap: .35rem; font-weight: 600; }
+.code { font-family: Passion, sans-serif; font-size: 2rem; letter-spacing: .12em; }
+
+.kopf { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+.kopf h1 { flex: 1; }
+.zurueck { width: 2.75rem; height: 2.75rem; margin-left: -.75rem; display: grid; place-items: center; }
+.zurueck svg { width: 1.5rem; }
+
+/* Startbild: Lichtkegel wandert über die Reihe und bleibt beim Falschen stehen */
+.titel { font-size: clamp(4.5rem, 25vw, 7.5rem); line-height: .85; }
+.reihe { position: relative; margin: 0 -1.25rem; height: 11rem; overflow: hidden; }
+.reihe svg { width: 100%; height: 100%; display: block; }
+.kegel { animation: suchen 3.2s cubic-bezier(.6,0,.3,1) both; }
+.blick { animation: auf .3s 3s both; }
+@keyframes suchen { 0% { transform: translateX(-60px); } 35% { transform: translateX(330px); } 100% { transform: translateX(222px); } }
+@keyframes auf { from { opacity: 0; } }
+
+/* Einstellungen */
+.zeile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; width: 100%;
+  padding: .5rem 0; text-align: left; border-bottom: 1px solid var(--schatten); }
+.zeile b { font-weight: 600; } .zeile > span:last-child { color: var(--lampe); font-weight: 600; text-align: right; }
+.zahl { display: flex; align-items: center; gap: .25rem; }
+.zahl button { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--schatten); font-size: 1.4rem; line-height: 1; }
+.zahl button:disabled { opacity: .35; }
+.zahl output { min-width: 4.25rem; text-align: center; font-weight: 700; color: var(--papier); }
+.wahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--schatten); border-radius: .5rem; padding: .25rem; }
+.wahl button { min-height: 2.75rem; border-radius: .35rem; padding: .25rem; font-weight: 600; line-height: 1.2; }
+.wahl [aria-pressed=true] { background: var(--lampe); color: var(--nacht); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { min-height: 2.75rem; padding: .5rem .9rem; border-radius: 1.4rem; border: 2px solid var(--kante); font-weight: 500; text-align: left; }
+.chip[aria-pressed=true] { background: var(--lampe); border-color: var(--lampe); color: var(--nacht); font-weight: 700; }
+.gruppe { display: grid; gap: .6rem; }
+.gruppe > div:first-child { display: flex; justify-content: space-between; align-items: center; }
+
+/* Personenlisten */
+.liste { list-style: none; padding: 0; }
+.liste li { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; border-bottom: 1px solid var(--schatten); }
+.liste .name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+.liste input { flex: 1; min-height: 2.75rem; border: 0; padding: .25rem 0; font-weight: 600; background: none; border-radius: 0; }
+.liste .weg { width: 2.75rem; height: 2.75rem; color: var(--nebel); font-size: 1.4rem; flex: none; }
+.verrat { color: var(--verrat); font-weight: 700; }
+.plus { color: var(--lampe); font-weight: 700; }
+.punkte { font-family: Passion, sans-serif; font-size: 1.5rem; min-width: 1.75rem; text-align: right; }
+
+/* Karte im Dunkeln: Licht nur dort, wo der Finger liegt */
+.karte { --x: 50%; --y: 50%; position: relative; flex: 1; min-height: 20rem; border-radius: 1.25rem; overflow: hidden; width: 100%;
+  background: #06161a; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.karte .aussen { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; transition: opacity .15s; }
+.karte .aussen svg { width: 5.5rem; }
+.karte .innen { position: absolute; inset: 0; display: grid; place-content: center; gap: .75rem; padding: 1.25rem; text-align: center;
+  color: var(--nacht); background: radial-gradient(circle at var(--x) var(--y), #fff8e2 0, var(--papier) 6rem, var(--lampe) 15rem);
+  clip-path: circle(0 at var(--x) var(--y)); transition: clip-path .22s ease-in; }
+.karte.an .innen { clip-path: circle(16rem at var(--x) var(--y)); transition: clip-path .4s ease-out; }
+.karte.an .aussen { opacity: 0; }
+.karte .gross { font-size: clamp(2.25rem, 12vw, 3.5rem); hyphens: auto; }
+.karte .innen p { font-weight: 600; }
+
+.uhr { font-family: Passion, sans-serif; font-size: clamp(6rem, 34vw, 10rem); line-height: .9; text-align: center; font-variant-numeric: tabular-nums; }
+.uhr.knapp { color: var(--verrat); }
+.papier { background: var(--papier); color: var(--nacht); border-radius: .5rem; padding: 1.25rem; display: grid; gap: .35rem; }
+.papier .gross { font-size: 2.75rem; }
+.auswahl button { width: 100%; min-height: 3.5rem; display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; border-radius: .5rem;
+  border: 2px solid var(--kante); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.auswahl { display: grid; gap: .5rem; }
+.auswahl [aria-pressed=true] { background: var(--lampe); border-color: var(--lampe); color: var(--nacht); }
+ol.regeln { padding-left: 1.4rem; display: grid; gap: .9rem; } ol.regeln::marker, ol.regeln li::marker { font-family: Passion; color: var(--lampe); }
+
+dialog { margin: auto; width: min(26rem, calc(100% - 2.5rem)); border: 0; border-radius: .75rem; padding: 1.5rem; background: var(--papier); color: var(--nacht); }
+dialog::backdrop { background: #06161ad9; }
+dialog form { display: grid; gap: .9rem; }
+dialog .knopf { background: #e8d6a6; color: var(--nacht); } dialog .knopf.haupt { background: var(--nacht); color: var(--papier); }
+#toast { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); translate: -50% 0; max-width: calc(100% - 2.5rem);
+  padding: .75rem 1.25rem; border-radius: .5rem; background: var(--papier); color: var(--nacht); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.an { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } }
