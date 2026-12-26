@@ -62,6 +62,7 @@ label.feld { display: grid; gap: .35rem; font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chip { min-height: 2.75rem; padding: .5rem .9rem; border-radius: 1.4rem; border: 2px solid var(--kante); font-weight: 500; text-align: left; }
 .chip[aria-pressed=true] { background: var(--lampe); border-color: var(--lampe); color: var(--nacht); font-weight: 700; }
+.marke { padding: .3rem .75rem; border-radius: 1rem; background: var(--lampe); color: var(--nacht); font-weight: 600; font-size: .95rem; }
 .gruppe { display: grid; gap: .6rem; }
 .gruppe > div:first-child { display: flex; justify-content: space-between; align-items: center; }
 

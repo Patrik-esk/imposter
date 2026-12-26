@@ -93,11 +93,20 @@ const catNames = () => {
 };
 const hintNames = { aus: 'Kein Hinweis', kategorie: 'Kategorie', wort: 'Verwandtes Wort' };
 
+// Gewählte Kategorien als Marken, dazu ein klarer Knopf zum Ändern
+function catBlock() {
+  const names = [...CATEGORIES.filter((c) => S.settings.cats.includes(c.id)).map((c) => c.group === 'Bibel' ? `Bibel: ${c.name}` : c.name),
+    ...(S.settings.cats.includes(OWN) ? ['Eigene Wörter'] : [])];
+  const show = names.length > 5 ? names.slice(0, 4) : names;
+  return `<section class="stapel"><h2>Kategorien</h2>
+    ${names.length ? `<div class="chips">${show.map((n) => `<span class="marke">${esc(n)}</span>`).join('')}${names.length > show.length ? `<span class="marke">und ${names.length - show.length} weitere</span>` : ''}</div>` : '<p class="verrat">Noch keine gewählt</p>'}
+    ${btn('Kategorien auswählen', 'go', 'cats')}</section>`;
+}
+
 function settingsBlock(count) {
   const s = S.settings, max = maxImposters(count);
   const k = Math.min(s.imposters, max);
   return `<div>
-    <button class="zeile" data-act="go" data-arg="cats"><b>Kategorien</b><span>${esc(catNames())}</span></button>
     <div class="zeile"><b>Imposter</b>${stepper('imposters', k, 1, max, k)}</div>
     <div class="zeile"><b>Zeitlimit</b>${stepper('minutes', s.timer ? `${s.minutes} Min.` : 'Ohne', 0, 15, s.timer ? s.minutes : 0)}</div>
   </div>
@@ -165,6 +174,7 @@ const screens = {
   },
 
   setup: () => `${head('Ein Handy')}
+    ${catBlock()}
     <section><h2>Wer spielt mit?</h2><ul class="liste">${S.players.map((p, i) => `<li><input type="text" id="p${i}" data-player="${i}" value="${esc(p.name)}" placeholder="Person ${i + 1}" maxlength="20" autocomplete="off" aria-label="Name von Person ${i + 1}">
       ${p.points ? `<span class="punkte">${p.points}</span>` : ''}${S.players.length > 3 ? `<button class="weg" data-act="pDel" data-arg="${i}" aria-label="${esc(nameOf(i))} entfernen">×</button>` : ''}</li>`).join('')}</ul>
       ${S.players.length < 20 ? '<button class="link" data-act="pAdd">Person hinzufügen</button>' : ''}${S.players.some((p) => p.points) ? '<button class="link" data-act="pReset">Punkte auf null</button>' : ''}</section>
@@ -220,6 +230,7 @@ const screens = {
       <div class="papier mitte"><span>Code zum Beitreten</span><span class="gross code">${v.code.slice(0, 3)} ${v.code.slice(3)}</span></div>
       ${btn('Einladung teilen', 'share')}
       ${v.notice ? `<p class="verrat">${esc(v.notice)}</p>` : ''}
+      ${me.host ? catBlock() : ''}
       <section><h2>${ps.length} ${ps.length === 1 ? 'Person' : 'Personen'}</h2><ul class="liste">${ps.map((p) => `<li><span class="name">${esc(p.name)}${p.id === me.id ? ' (du)' : ''}</span>
         <span class="leise">${p.away ? 'weg' : p.host ? 'leitet' : ''}</span>${p.points ? `<span class="punkte">${p.points}</span>` : ''}
         ${me.host && p.id !== me.id ? `<button class="weg" data-act="kick" data-arg="${p.id}" aria-label="${esc(p.name)} entfernen">×</button>` : ''}</li>`).join('')}</ul></section>
