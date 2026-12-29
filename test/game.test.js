@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORIES } from '../public/words.js';
-import { pickImposters, maxImposters, newRound, score, drawWords } from '../public/game.js';
+import { pickImposters, pickStarter, maxImposters, newRound, score, drawWords } from '../public/game.js';
 
 test('Wortlisten sind vollständig und eindeutig', () => {
   assert.equal(new Set(CATEGORIES.map((c) => c.id)).size, CATEGORIES.length);
@@ -52,9 +52,22 @@ test('Imposter-Rolle gleicht sich aus, bleibt aber unvorhersehbar', () => {
     for (let r = 0; r < 12; r++) { const [i] = pickImposters(times, 1); times[i]++; if (i === last) repeats++; last = i; }
     spread += Math.max(...times) - Math.min(...times);
   }
-  assert.ok(spread / evenings < 1.4, `Abstand ${spread / evenings}`); // reiner Zufall: 3.5
+  assert.ok(spread / evenings < 1.1, `Abstand ${spread / evenings}`); // reiner Zufall: 3.5
   assert.ok(repeats > 0);
   assert.equal(new Set(pickImposters([5, 0, 0, 0, 0, 9, 1], 3)).size, 3);
+});
+
+test('Alle beginnen gleich oft, nie zweimal nacheinander', () => {
+  for (const n of [3, 4, 6, 9]) for (let e = 0; e < 300; e++) {
+    const starts = Array(n).fill(0);
+    let last = -1;
+    for (let r = 0; r < 4 * n; r++) {
+      const s = pickStarter(starts, last);
+      assert.notEqual(s, last);
+      starts[s]++; last = s;
+      assert.ok(Math.max(...starts) - Math.min(...starts) <= 2, starts.join());
+    }
+  }
 });
 
 test('Punkte', () => {

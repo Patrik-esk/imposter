@@ -405,9 +405,9 @@ const actions = {
   },
 
   // Ein Handy
-  pAdd: () => { S.players.push({ name: '', points: 0, times: Math.min(...S.players.map((p) => p.times ?? 0)) }); persist(); render(); $(`#p${S.players.length - 1}`)?.focus(); },
+  pAdd: () => { S.players.push({ name: '', points: 0, times: Math.min(...S.players.map((p) => p.times ?? 0)), starts: Math.min(...S.players.map((p) => p.starts ?? 0)) }); persist(); render(); $(`#p${S.players.length - 1}`)?.focus(); },
   pDel: (i) => { S.players.splice(i, 1); persist(); render(); },
-  pReset: () => { S.players.forEach((p) => { p.points = 0; p.times = 0; }); persist(); render(); },
+  pReset: () => { S.players.forEach((p) => { p.points = 0; p.times = 0; p.starts = 0; }); persist(); render(); },
   start: () => {
     const names = S.players.map((_, i) => nameOf(i).toLowerCase());
     if (new Set(names).size < names.length) { toast('Zwei Personen heissen gleich. Ändere einen Namen.'); S.round = null; go('setup'); return; }
@@ -421,7 +421,7 @@ const actions = {
   },
   openCard: (i) => { S.round.open = +i; S.peeked = false; persist(); render(); },
   closeCard: () => { S.round.open = null; S.peeked = false; persist(); render(); },
-  talk: () => { const r = S.round; r.phase = 'talk'; S.lastStarter = nameOf(r.starter); r.imposters.forEach((i) => { S.players[i].times = (S.players[i].times ?? 0) + 1; }); if (S.settings.timer) r.deadline = Date.now() + S.settings.minutes * 60000; persist(); render(); },
+  talk: () => { const r = S.round; r.phase = 'talk'; S.lastStarter = nameOf(r.starter); S.players.forEach((p, i) => { p.was = r.imposters.includes(i); p.times = (p.times ?? 0) + p.was; p.starts = (p.starts ?? 0) + (i === r.starter); }); if (S.settings.timer) r.deadline = Date.now() + S.settings.minutes * 60000; persist(); render(); },
   renew: async (a) => {
     if (a && !await ask('Neues Wort?', 'Die laufende Runde endet. Wort und Rollen werden neu verteilt.', 'Neue Runde', 'Weiterspielen')) return;
     if (!S.round) return;

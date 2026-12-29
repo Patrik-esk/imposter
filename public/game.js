@@ -31,12 +31,19 @@ export function drawWords(catIds, own, used, count) {
   return shuffle(fresh.length ? fresh : pool).slice(0, count);
 }
 
-// Zieht k Imposter. Jedes Mal mehr als die seltenste Person senkt die Chance auf einen Viertel.
+// Zieht k Imposter. Jedes Mal mehr als die seltenste Person senkt die Chance auf einen Sechstel,
+// wer es eben war (last), hat nochmals einen Drittel davon.
 // Ausgeschlossen ist niemand, sonst liesse sich der Imposter abzählen.
-export function pickImposters(times, k) {
+export function pickImposters(times, k, last = []) {
   const min = Math.min(...times);
-  return times.map((t, i) => ({ i, key: -Math.log((rand(2 ** 32) + 1) / 2 ** 32) * 4 ** Math.min(t - min, 50) }))
+  return times.map((t, i) => ({ i, key: -Math.log((rand(2 ** 32) + 1) / 2 ** 32) * 6 ** Math.min(t - min, 50) * (last[i] ? 3 : 1) }))
     .sort((a, b) => a.key - b.key).slice(0, k).map((x) => x.i);
+}
+
+// Alle beginnen gleich oft, in zufälliger Folge. Unabhängig von der Imposter-Rolle, sonst verriete es etwas.
+export function pickStarter(starts, last = -1) {
+  const others = shuffle(starts.map((_, i) => i).filter((i) => i !== last));
+  return others.sort((a, b) => starts[a] - starts[b])[0];
 }
 
 // lastStarter: wer die letzte Diskussion begonnen hat, beginnt nicht gleich wieder (-1: niemand)
@@ -46,8 +53,8 @@ export function newRound(players, settings, own, used, lastStarter = -1) {
   const k = Math.min(settings.imposters, maxImposters(players.length));
   return {
     word, open: null, seen: [], phase: 'cards', suspects: [], guess: '', guessOk: false,
-    imposters: pickImposters(players.map((p) => p.times ?? 0), k),
-    starter: shuffle(players.map((_, i) => i).filter((i) => i !== lastStarter))[0], deadline: null, left: null,
+    imposters: pickImposters(players.map((p) => p.times ?? 0), k, players.map((p) => p.was)),
+    starter: pickStarter(players.map((p) => p.starts ?? 0), lastStarter), deadline: null, left: null,
   };
 }
 
